@@ -1,122 +1,174 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+import axios from 'axios'
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom'
+
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import AuthModal from './components/AuthModal';
+
+import Home from './pages/Home';
+
+import MesCommandes from './pages/Client/MesCommandes';
+import Panier from './pages/Client/Panier'
+import ProductDetails from './pages/Client/ProductDetails';
+
+import Auth from './pages/auth/Auth';
+import Register from './pages/auth/Register';
+
+import AddProduct from './pages/Vendeur/AddProduct';
+import UpdateProduct from './pages/Vendeur/UpdateProduct';
+import DashboardVendeur from './pages/Vendeur/DashboardVendeur';
+
+import AdminDashboard from './pages/Admin/AdminDashboard';
+import AdminLayout from './pages/Admin/AdminLayout';
+import AdminVendeurs from './pages/Admin/AdminVendeurs';
+import AdminCommandes from './pages/Admin/AdminCommandes';
+
+
+
+const ProtectedRoute = ({ user, children }) =>
+  user ? children : <Navigate to="/login" replace />;
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [produits, setProduits] = useState([]);
+   const [authMode, setAuthMode] = useState('login');
+  const [produitAModifier, setProduitAModifier] = useState(null);
+  const [produitSelectionne, setProduitSelectionne] = useState(null);
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+  // user lu directement depuis le localStorage au démarrage
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
 
-      <div className="ticks"></div>
+  useEffect(() => {
+    fetchProduits();
+  }, []);
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+  const fetchProduits = () => {
+    axios.get("http://localhost:9090/api/produits")
+      .then(res => setProduits(res.data))
+      .catch(err => console.error("Erreur chargement produits:", err));
+  };
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  // Appelée par Auth après une connexion réussie
+  const handleLogin = (userData) => {
+    localStorage.setItem("user", JSON.stringify(userData));
+    setUser(userData);
+    fetchProduits();
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    setUser(null);
+  };
+
+  const supprimerProduit = (id) => {
+    if (window.confirm("Voulez-vous vraiment supprimer ce produit ?")) {
+      axios.delete(`http://localhost:9090/api/produits/${id}`)
+        .then(() => {
+          alert("Produit supprimé !");
+          setProduits(produits.filter(p => p.id !== id));
+        })
+        .catch(err => console.error("Erreur suppression", err));
+    }
+  };
+
+return (
+  <Router>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+
+      <Navbar
+        user={user}
+        onLogout={handleLogout}
+        onOpenAuth={(mode) => {
+          setAuthMode(mode);
+          setIsAuthOpen(true);
+        }}
+      />
+
+      <div style={{ flex: 1, padding: '20px' }}>
+       <Routes>
+         <Route path="/" element={<Home produits={produits} />} />
+
+         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Auth onLogin={handleLogin} />} />
+         <Route path="/register" element={<Register />} />
+
+         {/* ESPACE ADMIN : sidebar + pages imbriquées */}
+         <Route path="/admin" element={<AdminLayout user={user} />}>
+           <Route index element={<Navigate to="produits" replace />} />
+           <Route path="produits" element={
+             <AdminDashboard
+               produits={produits}
+               supprimerProduit={supprimerProduit}
+               setProduitSelectionne={setProduitSelectionne}
+               setProduitAModifier={setProduitAModifier}
+               styles={styles}
+             />
+           } />
+           <Route path="commandes" element={<AdminCommandes />} />
+           <Route path="vendeurs" element={<AdminVendeurs />} />
+         </Route>
+
+         <Route path="/add-product" element={
+           <ProtectedRoute user={user}>
+             <AddProduct user={user} />
+           </ProtectedRoute>
+         } />
+
+         <Route path="/panier" element={
+           <ProtectedRoute user={user}>
+             <Panier user={user} />
+           </ProtectedRoute>
+         } />
+
+         <Route path="/mes-commandes" element={
+           <ProtectedRoute user={user}>
+             <MesCommandes user={user} />
+           </ProtectedRoute>
+         } />
+
+         <Route path="/vendeur" element={
+           user?.role === 'VENDEUR'
+             ? <DashboardVendeur user={user} />
+             : <Navigate to="/" replace />
+         } />
+       </Routes>
+      </div>
+
+      {/* NOUVELLE MODALE D'AUTH */}
+     <AuthModal
+       isOpen={isAuthOpen}
+       mode={authMode}
+       onClose={() => setIsAuthOpen(false)}
+       onLogin={handleLogin}
+     />
+
+      {produitSelectionne && (
+        <ProductDetails produit={produitSelectionne} onClose={() => setProduitSelectionne(null)} />
+      )}
+
+      {produitAModifier && (
+        <UpdateProduct
+          produitInitial={produitAModifier}
+          onCancel={() => setProduitAModifier(null)}
+          onUpdateSuccess={() => { setProduitAModifier(null); fetchProduits(); }}
+        />
+      )}
+
+      <Footer />
+    </div>
+  </Router>
+);
 }
-
-export default App
+const styles = {
+  table: { width: '100%', borderCollapse: 'collapse' },
+  th: { border: '1px solid #ddd', padding: '12px', textAlign: 'left' },
+  td: { border: '1px solid #ddd', padding: '12px' },
+  btnAdd: { backgroundColor: '#10B981', color: '#3730A3', border: 'none', padding: '10px 20px', borderRadius: '5px', fontWeight: 'bold', cursor: 'pointer' },
+  btnShow: { backgroundColor: '#17a2b8', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', marginRight: '5px' },
+  btnEdit: { backgroundColor: '#ffc107', color: 'black', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', marginRight: '5px' },
+  btnDelete: { backgroundColor: '#dc3545', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer' },
+};
+export default App;
