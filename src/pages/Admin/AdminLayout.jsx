@@ -7,7 +7,7 @@ const LIENS = [
   { to: '/admin/produits',     label: 'Produits', icon: Package },
   { to: '/admin/vendeurs', label: 'Demandes vendeurs', icon: Store },
   {to: '/admin/commandes', label: 'Les Commande', icon: ClipboardList },
- // {to: '/admin/dashboard', label: 'Les Commande', icon: store },
+  {to: '/admin/categorie', label: 'Les Categorie', icon: Package },
 ];
 
 function AdminLayout({ user }) {

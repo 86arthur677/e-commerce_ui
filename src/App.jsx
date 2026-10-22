@@ -23,6 +23,7 @@ import AdminDashboard from './pages/Admin/AdminDashboard';
 import AdminLayout from './pages/Admin/AdminLayout';
 import AdminVendeurs from './pages/Admin/AdminVendeurs';
 import AdminCommandes from './pages/Admin/AdminCommandes';
+import AdminCategorie from './pages/Admin/AdminCategorie';
 
 
 
@@ -108,6 +109,7 @@ return (
              />
            } />
            <Route path="commandes" element={<AdminCommandes />} />
+           <Route path="categorie" element={<AdminCategorie />} />
            <Route path="vendeurs" element={<AdminVendeurs />} />
          </Route>
 

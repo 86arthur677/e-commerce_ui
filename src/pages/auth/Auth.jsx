@@ -25,7 +25,6 @@ function Login({ onLogin }) {
        // Récupération du rôle
        const role = userData.role || userData.roles?.[0];
 
-       // Redirection selon VOS routes définies dans App.jsx :
        if (role === 'ADMIN') {
          navigate('/admin');
        } else if (role === 'VENDEUR' ) {

@@ -28,22 +28,22 @@ function MesCommandes({ user }) {
     <div style={{ maxWidth: 800, margin: '30px auto', padding: 20 }}>
       <h2 style={{ color: '#3730A3' }}>Mes commandes</h2>
       {commandes.map(c => (
-        <div key={c.id} style={{ border: '1px solid #d1d9e6', borderRadius: 10, padding: 16, marginBottom: 16, background: '#fff' }}>
+        <div key={c.id} style={{ border: '1px solid #d1d9e6', borderRadius: 10, padding: 16, marginBottom: 16,  backgroundColor: '#3730A3', color: '#fff' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold' }}>
             <span>Commande n°{c.id}</span>
             <span>{c.statut}</span>
           </div>
-          <p style={{ fontSize: 13, color: '#666' }}>
-            {new Date(c.dateCommande).toLocaleDateString('fr-FR')} · {c.adresseLivraison}
+          <p style={{ fontSize: 13, color: '#fff' }}>
+            {c.dateCommande ? new Date(c.dateCommande).toLocaleString() : "Date non définie"} · {c.adresseLivraison}
           </p>
         {c.lignes.map((l, i) => (
           <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginTop: 4 }}>
-            <span>{l.nomProduit} × {l.quantite} <em style={{ color: '#888' }}>({libelleStatut(l.statut)})</em></span>
+            <span>{l.nomProduit} × {l.quantite} <em style={{ color: '#fff' }}>({libelleStatut(l.statut)})</em></span>
             <span>{l.prixTotal.toLocaleString('fr-FR')} FCFA</span>
           </div>
         ))}
-          <p style={{ textAlign: 'right', fontWeight: 'bold', marginTop: 10 }}>
-            Total : {c.total.toLocaleString('fr-FR')} FCFA
+          <p style={{ textAlign: 'right', fontWeight: 'bold', marginTop: 10, color: '#fff' }}>
+           Total : {Number(c.montantTotal ?? 0).toLocaleString('fr-FR')} FCFA
           </p>
         </div>
       ))}

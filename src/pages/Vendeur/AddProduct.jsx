@@ -51,7 +51,7 @@ function AddProduct({ user }) {
     axios.post("http://localhost:9090/api/produits", data)
       .then(() => {
         alert("Produit ajouté avec succès !");
-        // On vide le formulaire pour pouvoir en ajouter un autre
+
         formulaire.reset();
         setApercu(null);
         setFormData({ Nom: '', description: '', prix: 0, stock: 0, date: '', categorieId: '' });
@@ -69,7 +69,6 @@ function AddProduct({ user }) {
     button: { padding: '10px', backgroundColor: '#10B981', color: 'white', border: 'none', cursor: 'pointer', fontWeight: 'bold' }
   };
 
-  // Garde-fou : placé APRÈS tous les hooks (useState, useEffect)
   if (!user?.vendeurId || user.statutVendeur !== 'VALIDE') {
     return <p style={{ padding: 20 }}>Seuls les vendeurs validés peuvent ajouter des produits.</p>;
   }

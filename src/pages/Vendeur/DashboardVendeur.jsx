@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { Edit, Trash2 } from 'lucide-react';
 
-const STATUTS = ['EN_ATTENTE', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE', 'ANNULEE'];  // adaptez à votre enum
+const STATUTS = ['EN_ATTENTE', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE', 'ANNULEE']; 
 
 function DashboardVendeur({ user }) {
   const [onglet, setOnglet] = useState('stats');
@@ -19,7 +19,9 @@ function DashboardVendeur({ user }) {
     axios.get(`${base}/commandes`).then(r => setLignes(r.data));
   };
 
-  useEffect(() => { if (user?.vendeurId) charger(); }, [user]);
+  useEffect(() => { 
+    if (user?.vendeurId) charger(); 
+  }, [user]);
 
   if (!user?.vendeurId) return <p style={{ padding: 20 }}>Vous n'avez pas de compte vendeur.</p>;
   if (user.statutVendeur !== 'VALIDE')
@@ -37,6 +39,31 @@ function DashboardVendeur({ user }) {
     }}>{label}</button>
   );
 
+  const supprimer = async (id) => {
+  if (window.confirm("Voulez-vous vraiment supprimer ce produit ?")) {
+    try {
+      await axios.delete(`http://localhost:9090/api/produits/${id}`);
+     
+      setProduits(produits.filter(p => p.id !== id));
+      alert("Produit supprimé avec succès");
+    } catch (error) {
+      console.error("Erreur lors de la suppression :", error);
+      alert("Erreur lors de la suppression");
+    }
+  }
+};
+
+/*const handleUpdate = async (e) => {
+  e.preventDefault();
+  try {
+    await axios.put(`http://localhost:9090/api/produits/${produitAModifier.id}`, produitAModifier);
+    alert("Produit mis à jour !");
+    setProduitAModifier(null); // Ferme le formulaire
+    chargerProduits(); // Recharge la liste (la fonction que tu utilises pour fetch les produits)
+  } catch (error) {
+    console.error("Erreur update :", error);
+  }
+};*/ //la fonction pour modifier un produit en temps que vendeur
   const carte = { border: '1px solid #d1d9e6', borderRadius: 10, padding: 16, background: '#fff', marginBottom: 12 };
 
   return (
@@ -49,10 +76,10 @@ function DashboardVendeur({ user }) {
       </div>
 
       {onglet === 'stats' && stats && (
-        <div style={{ display: 'flex', gap: 16 }}>
-          <div style={{ ...carte, flex: 1 }}><h3>{stats.nombreProduits}</h3>Produits</div>
-          <div style={{ ...carte, flex: 1 }}><h3>{stats.nombreVentes}</h3>Articles vendus</div>
-          <div style={{ ...carte, flex: 1 }}><h3>{Number(stats.chiffreAffaires).toLocaleString('fr-FR')} FCFA</h3>Chiffre d'affaires</div>
+        <div style={{ display: 'flex', gap: 16}}>
+          <div style={{ ...carte, flex: 1,backgroundColor: '#3730A3', color: '#fff' }}><h3 style={{color: '#fff'}}>{stats.nombreProduits}</h3>Produits</div>
+          <div style={{ ...carte, flex: 1,backgroundColor: '#3730A3', color: '#fff' }}><h3 style={{color: '#fff'}}>{stats.nombreVentes}</h3>Articles vendus</div>
+          <div style={{ ...carte, flex: 1,backgroundColor: '#3730A3', color: '#fff' }}><h3 style={{color: '#fff'}}>{Number(stats.chiffreAffaires).toLocaleString('fr-FR')} FCFA</h3>Chiffre d'affaires</div>
         </div>
       )}
 
@@ -70,7 +97,7 @@ function DashboardVendeur({ user }) {
           produits.map(p => (
             <div key={p.id} style={{ ...carte, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>
-                <strong>{p.nom}</strong> · {Number(p.prix).toLocaleString('fr-FR')} FCFA · Stock : {p.stock}
+                <strong>{p.Nom}</strong> · {Number(p.prix).toLocaleString('fr-FR')} FCFA · Stock : {p.stock}
               </span>
               <span style={{ display: 'flex', gap: 8 }}>
                 <button onClick={() => setProduitAModifier(p)} title="Modifier"
@@ -86,18 +113,67 @@ function DashboardVendeur({ user }) {
           ))}
       </>
     )}
-      {onglet === 'commandes' && (lignes.length === 0 ? <p>Aucune commande reçue.</p> :
-        lignes.map(l => (
-          <div key={l.ligneId} style={carte}>
-            <strong>{l.nomProduit}</strong> × {l.quantite} · {Number(l.prixTotal).toLocaleString('fr-FR')} FCFA
-            <p style={{ margin: '6px 0', fontSize: 13, color: '#555' }}>
-              Commande n°{l.commandeId} · {new Date(l.dateCommande).toLocaleDateString('fr-FR')} · {l.client} ({l.telClient}) · {l.adresseLivraison}
-            </p>
-            <select value={l.statut} onChange={e => changerStatut(l.ligneId, e.target.value)}>
-              {STATUTS.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-        )))}
+
+{onglet === 'commandes' && (
+  lignes.length === 0 ? (
+    <p>Aucune commande reçue.</p>
+  ) : (
+    lignes.map(l => (
+      <div
+        key={l.ligneId}
+        style={{
+          ...carte,
+          backgroundColor: '#3730A3',
+          color: '#FFFFFF',
+          padding: '12px 16px',
+          marginBottom: '10px',
+          borderRadius: '8px',
+          maxWidth: '650px',
+          fontSize: '14px',
+          boxSizing: 'border-box'
+        }}
+      >
+        <strong>{l.nomProduit}</strong> × {l.quantite} ·{' '}
+        {Number(l.prixTotal).toLocaleString('fr-FR')} FCFA
+
+        <p
+          style={{
+            margin: '6px 0 10px',
+            fontSize: '12px',
+            color: '#E5E7EB',
+            lineHeight: '1.5',
+            overflowWrap: 'anywhere'
+          }}
+        >
+          Commande n°{l.commandeId} ·{' '}
+          {new Date(l.dateCommande).toLocaleDateString('fr-FR')} ·{' '}
+          {l.client} ({l.telClient}) · {l.adresseLivraison}
+        </p>
+
+        <select
+          value={l.statut}
+          onChange={e => changerStatut(l.ligneId, e.target.value)}
+          style={{
+            padding: '6px 10px',
+            borderRadius: '6px',
+            border: '1px solid #D1D5DB',
+            backgroundColor: '#F9FAFB',
+            color: '#374151',
+            fontSize: '12px',
+            cursor: 'pointer'
+          }}
+        >
+          {STATUTS.map(s => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+    ))
+  )
+)}
+
     </div>
   );
 }

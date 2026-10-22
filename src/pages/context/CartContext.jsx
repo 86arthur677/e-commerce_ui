@@ -28,7 +28,7 @@ export function CartProvider({ children }) {
         ...prev,
         {
           id: produit.id,
-          nom: produit.Nom || produit.nom,
+          nom: produit.nom,
           prix: produit.prix,
           image: produit.image,
           stock: produit.stock,

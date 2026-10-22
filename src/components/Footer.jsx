@@ -99,7 +99,7 @@ function Footer() {
 
           <p style={styles.contact}>
             <Phone size={17} />
-            +237 000 000 000
+            +237 677 483 000
           </p>
 
           <p style={styles.contact}>

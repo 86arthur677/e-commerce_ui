@@ -5,7 +5,9 @@ import { Eye, Edit, Trash2 } from 'lucide-react';
 
 import AddProduct from '../Vendeur/AddProduct';
 
-function AdminDashboard({ produits, supprimerProduit, setProduitSelectionne, setProduitAModifier, styles }) {
+function AdminDashboard({
+    produits, supprimerProduit, setProduitSelectionne, setProduitAModifier, styles
+    }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
@@ -16,7 +18,7 @@ function AdminDashboard({ produits, supprimerProduit, setProduitSelectionne, set
       </div>
       <table style={styles.table}>
         <thead>
-          <tr style={{ backgroundColor: '#f4f4f4' }}>
+          <tr style={{ backgroundColor: '#3730A3', color: '#fff', textAlign: 'left'}}>
             <th style={styles.th}>ID</th>
             <th style={styles.th}>Nom</th>
             <th style={styles.th}>Prix</th>
