@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, Info, ChevronUp } from 'lucide-react';
 import { useCart } from './context/CartContext';
 
 const API = 'http://localhost:9090';
 
 const formatPrix = (prix) => Number(prix).toLocaleString('fr-FR');
 const getNom = (p) => p.Nom || p.nom || 'Produit';
+const getDescription = (p) => p.description || 'Aucune description disponible.';
 
 const getImage = (p) => {
   const img = p.image || p.imageUrl || p.photo;
@@ -39,24 +40,50 @@ function Visuel({ produit, taille }) {
 function VignettePromo({ produit, fond }) {
   return (
     <div style={{ ...styles.vignette, backgroundColor: fond }}>
-      <Visuel produit={produit} taille={96} />
+      <Visuel produit={produit} taille={115} />
+
       <div style={styles.vignetteTexte}>
-        <div style={styles.vignetteNom}>{getNom(produit)}</div>
-        <div style={styles.vignettePrix}>{formatPrix(produit.prix)} FCFA</div>
+        <div style={styles.vignetteNom}>
+          {getNom(produit)}
+        </div>
+
+        <div style={styles.vignettePrix}>
+          {formatPrix(produit.prix)} FCFA
+        </div>
       </div>
     </div>
   );
 }
 
-// Carte produit de la grille « Offres du jour »
 function CarteOffre({ produit, onAddToCart }) {
+  const [voirDescription, setVoirDescription] = useState(false);
+
   return (
     <div className="offre-carte" style={styles.carte}>
       <div style={styles.carteImage}>
         <Visuel produit={produit} taille={160} />
       </div>
-      <div style={styles.carteNom}>{getNom(produit)}</div>
+
+      <div style={styles.carteEntete}>
+        <div style={styles.carteNom}>{getNom(produit)}</div>
+        <button
+          type="button"
+          onClick={() => setVoirDescription(!voirDescription)}
+          style={styles.carteInfoBtn}
+          title={voirDescription ? 'Masquer la description' : 'Voir la description'}
+          aria-expanded={voirDescription}
+          aria-label="Description du produit"
+        >
+          {voirDescription ? <ChevronUp size={18} /> : <Info size={18} />}
+        </button>
+      </div>
+
+      {voirDescription && (
+        <div style={styles.carteDescription}>{getDescription(produit)}</div>
+      )}
+
       <div style={styles.cartePrix}>{formatPrix(produit.prix)} FCFA</div>
+
       {onAddToCart && (
         <button
           onClick={() => onAddToCart(produit)}
@@ -72,11 +99,11 @@ function CarteOffre({ produit, onAddToCart }) {
 
 function Home({ produits = [] }) {
   const { ajouter } = useCart();
-  const vedettes = produits.slice(0, 3);
-  const fonds = ['#E0E7FF', '#D1FAE5', '#EDE9FE'];
+  const vedettes = produits.slice(0, 4);
+  const fonds = ['#E0E7FF', '#D1FAE5', '#EDE9FE', '#EDE9FE' ];
 
   return (
-    <div>
+      <div style={{ backgroundColor: '#ffffff', minHeight: '100vh' }}>
       <style>{`
         .offre-carte { transition: box-shadow .2s ease; }
         .offre-carte:hover { box-shadow: 0 6px 18px rgba(55,48,163,0.15); }
@@ -129,12 +156,34 @@ function Home({ produits = [] }) {
 
 const styles = {
   bandeau: { backgroundColor: '#3730A3', borderRadius: 14, padding: '32px 28px', color: 'white', borderBottom: '6px solid #10B981' },
-  bandeauGauche: { maxWidth: 900 },
+ bandeauGauche: {
+   width: '100%',
+   maxWidth: 'none',
+   boxSizing: 'border-box',
+ },
   bandeauTitre: { margin: '0 0 8px 0', fontSize: 40, fontWeight: 800, lineHeight: 1.1, color: '#C7D2FE' },
   bandeauSousTitre: { margin: '0 0 24px 0', fontSize: 16, color: '#C7D2FE' },
 
-  vignette: { display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 10, minWidth: 250, flex: '1 1 250px', maxWidth: 300 },
-  vignetteTexte: { display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 },
+  vignette: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 12,
+    padding: 10,
+    borderRadius: 10,
+    minWidth: 0,
+    flex: '1 1 0',
+    maxWidth: 'none',
+    boxSizing: 'border-box',
+  },
+
+  vignetteTexte: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 5,
+    minWidth: 0,
+    flex: '0 1 40%',
+    overflow: 'hidden',
+  },
   vignetteNom: { color: '#3730A3', fontWeight: 700, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   vignettePrix: { backgroundColor: '#333', color: 'white', fontWeight: 700, fontSize: 14, padding: '4px 10px', borderRadius: 4, alignSelf: 'flex-start' },
 
@@ -149,6 +198,9 @@ const styles = {
   carteNom: { fontSize: 15, color: '#1e293b', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   cartePrix: { fontSize: 18, fontWeight: 800, color: '#e11d2e' },
   carteBtn: { marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', border: 'none', borderRadius: 6, backgroundColor: '#10B981', color: '#064E3B', fontWeight: 700, cursor: 'pointer' },
+  carteEntete: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  carteInfoBtn: { border: 'none', background: 'transparent', color: '#3730A3', cursor: 'pointer', padding: 4, borderRadius: 6, display: 'flex', flexShrink: 0 },
+  carteDescription: { fontSize: 13, color: '#475569', backgroundColor: '#f8fafc', borderRadius: 6, padding: 8, lineHeight: 1.4, maxHeight: 90, overflowY: 'auto' },
 };
 //#F97316 orange foncée  #EC4899  rose foncée  #FDBA74  orange clair  verte/mennthe  #10B981
 

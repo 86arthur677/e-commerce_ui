@@ -77,9 +77,9 @@ function DashboardVendeur({ user }) {
 
       {onglet === 'stats' && stats && (
         <div style={{ display: 'flex', gap: 16}}>
-          <div style={{ ...carte, flex: 1,backgroundColor: '#3730A3', color: '#fff' }}><h3 style={{color: '#fff'}}>{stats.nombreProduits}</h3>Produits</div>
-          <div style={{ ...carte, flex: 1,backgroundColor: '#3730A3', color: '#fff' }}><h3 style={{color: '#fff'}}>{stats.nombreVentes}</h3>Articles vendus</div>
-          <div style={{ ...carte, flex: 1,backgroundColor: '#3730A3', color: '#fff' }}><h3 style={{color: '#fff'}}>{Number(stats.chiffreAffaires).toLocaleString('fr-FR')} FCFA</h3>Chiffre d'affaires</div>
+          <div style={{ ...carte, flex: 1,backgroundColor: '#002d72', color: '#fff' }}><h3 style={{color: '#fff'}}>{stats.nombreProduits}</h3>Produits</div>
+          <div style={{ ...carte, flex: 1,backgroundColor: '#002d72', color: '#fff' }}><h3 style={{color: '#fff'}}>{stats.nombreVentes}</h3>Articles vendus</div>
+          <div style={{ ...carte, flex: 1,backgroundColor: '#002d72', color: '#fff' }}><h3 style={{color: '#fff'}}>{Number(stats.chiffreAffaires).toLocaleString('fr-FR')} FCFA</h3>Chiffre d'affaires</div>
         </div>
       )}
 
@@ -123,7 +123,7 @@ function DashboardVendeur({ user }) {
         key={l.ligneId}
         style={{
           ...carte,
-          backgroundColor: '#3730A3',
+          backgroundColor: '#002d72',
           color: '#FFFFFF',
           padding: '12px 16px',
           marginBottom: '10px',

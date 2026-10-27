@@ -352,25 +352,26 @@ function Navbar({ user, onLogout, onOpenAuth }) {
       </div>
 
       {/* BARRE DES CATÉGORIES */}
-      <div style={styles.categoryBar}>
-        <div
-          style={styles.allCatsButton}
-          onClick={() => setIsMenuOpen((prev) => !prev)}
-          role="button"
-          tabIndex={0}
-        >
-          <Menu size={18} color="white" />
-          <span>TOUTES LES CATÉGORIES</span>
-          <ChevronDown
-            size={16}
-            color="white"
-            style={{
-              marginLeft: 'auto',
-              transform: isMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-              transition: 'transform 0.2s',
-            }}
-          />
-        </div>
+    <div style={styles.categoryBar}>
+      <div
+        style={styles.allCatsButton}
+        onClick={() => setIsMenuOpen((prev) => !prev)}
+        role="button"
+        tabIndex={0}
+      >
+        <Menu size={18} color="white" />
+
+        <span>Toutes les catégorie</span>
+
+        <ChevronDown
+          size={16}
+          color="white"
+          style={{
+            ...styles.chevron,
+            transform: isMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+          }}
+        />
+      </div>
 
         {isMenuOpen && (
           <div style={styles.dropdownMenu}>
@@ -409,7 +410,7 @@ function Navbar({ user, onLogout, onOpenAuth }) {
         )}
 
         <div style={styles.messagePromotionnel}>
-          Livraison rapide sur tout le Cameroun !
+          livraison gratuit pour la premiere fois !!
         </div>
       </div>
     </div>
@@ -531,14 +532,30 @@ const styles = {
     fontWeight: 600,
     color: '#333333',
   },
-  categoryBar: {
-    backgroundColor: '#10B981',
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 32px',
-    height: '45px',
-    position: 'relative',
-  },
+
+ categoryBar: {
+   backgroundColor: '#10B981',
+   display: 'flex',
+   alignItems: 'center',
+   padding: '0 30px',
+   height: '45px',
+   position: 'relative',
+ },
+
+ allCatsButton: {
+   display: 'flex',
+   alignItems: 'center',
+   gap: '10px',
+   cursor: 'pointer',
+   color: 'white',
+   height: '100%',
+ },
+
+ chevron: {
+   marginLeft: 'auto',
+   transition: 'transform 0.2s',
+ },
+
   allCatsButton: {
     backgroundColor: '#3730A3',
     color: '#FFFFFF',

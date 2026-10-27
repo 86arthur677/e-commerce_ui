@@ -2,7 +2,7 @@ import React from 'react';
 
 // Construit l'adresse complète de l'image, même si le backend ne renvoie que le nom du fichier
 const getImage = (p) => {
-  const img = p.image || p.imageUrl || p.photo;
+  const img = p.image
   if (!img) return null;
   if (img.startsWith('http')) return img;
   const chemin = img.includes('/') ? img : `uploads/${img}`;
@@ -21,7 +21,7 @@ function ProductDetails({ produit, onClose }) {
                 {produit.image ? (
                   <img
                     src={produit.image}
-                    alt={produit.Nom}
+                    alt={produit.nom}
                     style={{ width: '100%', maxHeight: '200px', objectFit: 'contain', marginBottom: '15px' }}
                   />
                 ) : (

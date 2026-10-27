@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { LogIn, Mail, Lock, AlertCircle } from 'lucide-react';
+import { UserRound, Mail, Lock, AlertCircle } from 'lucide-react';
 import { useNavigate, Link } from "react-router-dom";
 
 function Login({ onLogin }) {
@@ -44,7 +44,7 @@ function Login({ onLogin }) {
     <div style={styles.page}>
       <div style={styles.card}>
         <div style={styles.header}>
-          <LogIn size={40} color="#2563eb" />
+          <UserRound size={40} color="#2563eb" />
           <h2 style={styles.title}>Bon retour !</h2>
           <p style={styles.subtitle}>Connectez-vous à votre compte</p>
         </div>
