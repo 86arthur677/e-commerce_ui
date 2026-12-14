@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { ShoppingCart, Info, ChevronUp } from 'lucide-react';
 import { useCart } from './context/CartContext';
+import { useNotification } from './context/NotificationContext';
 
 const API = 'http://localhost:9090';
 
 const formatPrix = (prix) => Number(prix).toLocaleString('fr-FR');
 const getNom = (p) => p.Nom || p.nom || 'Produit';
 const getDescription = (p) => p.description || 'Aucune description disponible.';
+
 
 const getImage = (p) => {
   const img = p.image || p.imageUrl || p.photo;
@@ -99,8 +101,15 @@ function CarteOffre({ produit, onAddToCart }) {
 
 function Home({ produits = [] }) {
   const { ajouter } = useCart();
+  const notifier = useNotification();
   const vedettes = produits.slice(0, 4);
   const fonds = ['#E0E7FF', '#D1FAE5', '#EDE9FE', '#EDE9FE' ];
+
+
+  const ajouterAuPanier = (produit) => {
+    ajouter(produit);
+    notifier(`${getNom(produit)} ajouté au panier.`, 'succes');
+  };
 
   return (
       <div style={{ backgroundColor: '#ffffff', minHeight: '100vh' }}>
@@ -145,7 +154,8 @@ function Home({ produits = [] }) {
         ) : (
           <div className="offres-grille">
             {produits.map((p) => (
-              <CarteOffre key={p.id} produit={p} onAddToCart={ajouter} />
+           <CarteOffre key={p.id} produit={p} onAddToCart={ajouterAuPanier} />
+
             ))}
           </div>
         )}

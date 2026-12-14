@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import MenuCompte from './MenuCompte';
 import {
   Smartphone,
   Refrigerator,
   Laptop,
   Shirt,
   Tag,
-  Settings,
-  LogOut,
   LogIn,
   User,
   ShoppingCart,
@@ -25,6 +24,9 @@ const API_CATEGORIES = 'http://localhost:9090/api/categorie';
 const API_PRODUITS = 'http://localhost:9090/api/produits';
 
 function Navbar({ user, onLogout, onOpenAuth }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isDashboard = location.pathname.startsWith('/admin') || location.pathname.startsWith('/vendeur');
   const [categories, setCategories] = useState([]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -33,9 +35,7 @@ function Navbar({ user, onLogout, onOpenAuth }) {
   const [messageRecherche, setMessageRecherche] = useState('');
   const [chargement, setChargement] = useState(false);
   const [afficherSuggestions, setAfficherSuggestions] = useState(false);
-
   const searchRef = useRef(null);
-  const navigate = useNavigate();
 
   // Charger les catégories depuis le backend.
   useEffect(() => {
@@ -72,11 +72,9 @@ function Navbar({ user, onLogout, onOpenAuth }) {
       setAfficherSuggestions(Boolean(terme));
       return undefined;
     }
-
     setAfficherSuggestions(true);
     setChargement(true);
     setMessageRecherche('');
-
     const timer = setTimeout(async () => {
       try {
         const reponse = await axios.get(
@@ -89,7 +87,6 @@ function Navbar({ user, onLogout, onOpenAuth }) {
             ? [reponse.data]
             : [];
 
-        // Ignore une réponse si le texte a changé entre-temps.
         setResultats(produits);
         setMessageRecherche(
           produits.length === 0 ? 'Aucun produit trouvé.' : ''
@@ -168,7 +165,6 @@ function Navbar({ user, onLogout, onOpenAuth }) {
   const ouvrirProduit = (produit) => {
     setAfficherSuggestions(false);
     setRecherche('');
-
     navigate(`/produits/${produit.id}`);
   };
 
@@ -191,145 +187,132 @@ function Navbar({ user, onLogout, onOpenAuth }) {
         </div>
 
         {/* RECHERCHE AVEC SUGGESTIONS */}
-        <div style={styles.searchContainer} ref={searchRef}>
-          <div style={styles.searchField}>
-            <Search size={19} color="#6B7280" style={{ flexShrink: 0 }} />
-            <input
-              type="text"
-              placeholder="Rechercher un produit..."
-              value={recherche}
-              onChange={(e) => {
-                setRecherche(e.target.value);
-                setAfficherSuggestions(true);
-              }}
-              onFocus={() => {
-                if (recherche.trim()) setAfficherSuggestions(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  lancerRecherche();
-                }
-                if (e.key === 'Escape') setAfficherSuggestions(false);
-              }}
-              style={styles.searchInput}
-              aria-label="Rechercher un produit"
-              autoComplete="off"
-            />
+        {!isDashboard && (
+          <div style={styles.searchContainer} ref={searchRef}>
+            <div style={styles.searchField}>
+              <Search size={19} color="#6B7280" style={{ flexShrink: 0 }} />
+              <input
+                type="text"
+                placeholder="Rechercher un produit..."
+                value={recherche}
+                onChange={(e) => {
+                  setRecherche(e.target.value);
+                  setAfficherSuggestions(true);
+                }}
+                onFocus={() => {
+                  if (recherche.trim()) setAfficherSuggestions(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    lancerRecherche();
+                  }
+                  if (e.key === 'Escape') setAfficherSuggestions(false);
+                }}
+                style={styles.searchInput}
+                aria-label="Rechercher un produit"
+                autoComplete="off"
+              />
 
-            {recherche && (
-              <button
-                type="button"
-                onClick={effacerRecherche}
-                style={styles.clearButton}
-                aria-label="Effacer la recherche"
-              >
-                <X size={17} />
-              </button>
-            )}
+              {recherche && (
+                <button
+                  type="button"
+                  onClick={effacerRecherche}
+                  style={styles.clearButton}
+                  aria-label="Effacer la recherche"
+                >
+                  <X size={17} />
+                </button>
+              )}
 
-            {chargement && (
-              <LoaderCircle size={18} color="#3730A3" style={styles.spinner} />
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={lancerRecherche}
-            style={styles.searchBtn}
-            disabled={chargement}
-          >
-            <Search size={16} />
-            <span>RECHERCHER</span>
-          </button>
-
-          {afficherSuggestions && recherche.trim().length >= 2 && (
-            <div style={styles.resultatsRecherche}>
-              {chargement && resultats.length === 0 ? (
-                <div style={styles.etatRecherche}>
-                  <LoaderCircle size={18} style={styles.spinner} />
-                  Recherche des produits...
-                </div>
-              ) : resultats.length > 0 ? (
-                <>
-                  <div style={styles.resultatsTitre}>
-                    Suggestions de produits
-                  </div>
-                  {resultats.slice(0, 6).map((produit) => (
-                    <button
-                      type="button"
-                      key={produit.id}
-                      style={styles.resultatProduit}
-                      onClick={() => ouvrirProduit(produit)}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = '#F8FAFC';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = '#FFFFFF';
-                      }}
-                    >
-                      {produit.image ? (
-                        <img
-                          src={`http://localhost:9090/images-produits/${encodeURIComponent(produit.image)}`}
-                          alt={produit.nom || 'Produit'}
-                          style={styles.imageProduit}
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                        <div style={styles.imagePlaceholder}>
-                          <PackageSearch size={22} color="#9CA3AF" />
-                        </div>
-                      )}
-
-                      <span style={styles.infosProduit}>
-                        <span style={styles.nomProduit}>
-                          {produit.nom || 'Produit sans nom'}
-                        </span>
-                        <span style={styles.prixProduit}>
-                          {Number(produit.prix).toLocaleString('fr-FR')} FCFA
-                        </span>
-                      </span>
-                      <ChevronRight size={17} color="#9CA3AF" />
-                    </button>
-                  ))}
-                  {resultats.length > 6 && (
-                    <div style={styles.piedSuggestions}>
-                      Affichage des 6 premiers résultats. Précise ta recherche
-                      pour affiner les résultats.
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div style={styles.etatRecherche}>
-                  <PackageSearch size={20} color="#9CA3AF" />
-                  <span>{messageRecherche || 'Aucun produit trouvé.'}</span>
-                </div>
+              {chargement && (
+                <LoaderCircle size={18} color="#3730A3" style={styles.spinner} />
               )}
             </div>
-          )}
-        </div>
+
+            <button
+              type="button"
+              onClick={lancerRecherche}
+              style={styles.searchBtn}
+              disabled={chargement}
+            >
+              <Search size={16} />
+              <span>RECHERCHER</span>
+            </button>
+
+            {afficherSuggestions && recherche.trim().length >= 2 && (
+              <div style={styles.resultatsRecherche}>
+                {chargement && resultats.length === 0 ? (
+                  <div style={styles.etatRecherche}>
+                    <LoaderCircle size={18} style={styles.spinner} />
+                    Recherche des produits...
+                  </div>
+                ) : resultats.length > 0 ? (
+                  <>
+                    <div style={styles.resultatsTitre}>
+                      Suggestions de produits
+                    </div>
+                    {resultats.slice(0, 6).map((produit) => (
+                      <button
+                        type="button"
+                        key={produit.id}
+                        style={styles.resultatProduit}
+                        onClick={() => ouvrirProduit(produit)}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = '#F8FAFC';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = '#FFFFFF';
+                        }}
+                      >
+                        {produit.image ? (
+                          <img
+                            src={`http://localhost:9090/images-produits/${encodeURIComponent(produit.image)}`}
+                            alt={produit.nom || 'Produit'}
+                            style={styles.imageProduit}
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <div style={styles.imagePlaceholder}>
+                            <PackageSearch size={22} color="#9CA3AF" />
+                          </div>
+                        )}
+
+                        <span style={styles.infosProduit}>
+                          <span style={styles.nomProduit}>
+                            {produit.nom || 'Produit sans nom'}
+                          </span>
+                          <span style={styles.prixProduit}>
+                            {Number(produit.prix).toLocaleString('fr-FR')} FCFA
+                          </span>
+                        </span>
+                        <ChevronRight size={17} color="#9CA3AF" />
+                      </button>
+                    ))}
+                    {resultats.length > 6 && (
+                      <div style={styles.piedSuggestions}>
+                        Affichage des 6 premiers résultats. Précise ta recherche
+                        pour affiner les résultats.
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div style={styles.etatRecherche}>
+                    <PackageSearch size={20} color="#9CA3AF" />
+                    <span>{messageRecherche || 'Aucun produit trouvé.'}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ICÔNES À DROITE */}
         <div style={styles.rightIcons}>
           {user ? (
-            <>
-              <div
-                style={styles.iconGroup}
-                onClick={() => navigate(user.role === 'ADMIN' ? '/admin' : '/vendeur')}
-              >
-                <Settings size={22} color="#3730A3" />
-                <div style={styles.iconText}>
-                  {user.role === 'ADMIN' ? 'Admin' : 'Espace vendeur'}
-                </div>
-              </div>
-
-              <div style={styles.iconGroup} onClick={handleLogout}>
-                <LogOut size={22} color="#3730A3" />
-                <div style={styles.iconText}>Déconnexion</div>
-              </div>
-            </>
+            <MenuCompte user={user} onLogout={handleLogout} />
           ) : (
             <>
               <div style={styles.iconGroup} onClick={() => onOpenAuth('login')}>
@@ -352,67 +335,67 @@ function Navbar({ user, onLogout, onOpenAuth }) {
       </div>
 
       {/* BARRE DES CATÉGORIES */}
-    <div style={styles.categoryBar}>
-      <div
-        style={styles.allCatsButton}
-        onClick={() => setIsMenuOpen((prev) => !prev)}
-        role="button"
-        tabIndex={0}
-      >
-        <Menu size={18} color="white" />
-
-        <span>Toutes les catégorie</span>
-
-        <ChevronDown
-          size={16}
-          color="white"
-          style={{
-            ...styles.chevron,
-            transform: isMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
-        />
-      </div>
-
-        {isMenuOpen && (
-          <div style={styles.dropdownMenu}>
-            {categories.length > 0 ? (
-              categories.map((cat) => {
-                const IconComponent = getIcon(cat.nom);
-                return (
-                  <div
-                    key={cat.id}
-                    style={styles.dropdownItem}
-                    onClick={() => {
-                      navigate(`/categorie/${cat.id}`);
-                      setIsMenuOpen(false);
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#F3F4F6';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = '#FFFFFF';
-                    }}
-                  >
-                    <div style={styles.categorieItemGauche}>
-                      <IconComponent size={18} color="#3730A3" />
-                      <span>{cat.nom}</span>
-                    </div>
-                    <ChevronRight size={14} color="#9CA3AF" />
-                  </div>
-                );
-              })
-            ) : (
-              <div style={styles.aucuneCategorie}>
-                Aucune catégorie disponible.
-              </div>
-            )}
+      {!isDashboard && (
+        <div style={styles.categoryBar}>
+          <div
+            style={styles.allCatsButton}
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            role="button"
+            tabIndex={0}
+          >
+            <Menu size={18} color="white" />
+            <span>Catégories</span>
+            <ChevronDown
+              size={16}
+              color="white"
+              style={{
+                ...styles.chevron,
+                transform: isMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            />
           </div>
-        )}
 
-        <div style={styles.messagePromotionnel}>
-          livraison gratuit pour la premiere fois !!
+          {isMenuOpen && (
+            <div style={styles.dropdownMenu}>
+              {categories.length > 0 ? (
+                categories.map((cat) => {
+                  const IconComponent = getIcon(cat.nom);
+                  return (
+                    <div
+                      key={cat.id}
+                      style={styles.dropdownItem}
+                      onClick={() => {
+                        navigate(`/categorie/${cat.id}`);
+                        setIsMenuOpen(false);
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = '#F3F4F6';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = '#FFFFFF';
+                      }}
+                    >
+                      <div style={styles.categorieItemGauche}>
+                        <IconComponent size={18} color="#3730A3" />
+                        <span>{cat.nom}</span>
+                      </div>
+                      <ChevronRight size={14} color="#9CA3AF" />
+                    </div>
+                  );
+                })
+              ) : (
+                <div style={styles.aucuneCategorie}>
+                  Aucune catégorie disponible.
+                </div>
+              )}
+            </div>
+          )}
+
+          <div style={styles.messagePromotionnel}>
+            Livraison gratuite pour votre première commande
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -421,8 +404,9 @@ const styles = {
   headerContainer: {
     backgroundColor: '#FFFFFF',
     width: '100%',
-    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
-    position: 'relative',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+    position: 'sticky',
+    top: 0,
     zIndex: 1000,
   },
   topBar: {
@@ -532,30 +516,14 @@ const styles = {
     fontWeight: 600,
     color: '#333333',
   },
-
- categoryBar: {
-   backgroundColor: '#10B981',
-   display: 'flex',
-   alignItems: 'center',
-   padding: '0 30px',
-   height: '45px',
-   position: 'relative',
- },
-
- allCatsButton: {
-   display: 'flex',
-   alignItems: 'center',
-   gap: '10px',
-   cursor: 'pointer',
-   color: 'white',
-   height: '100%',
- },
-
- chevron: {
-   marginLeft: 'auto',
-   transition: 'transform 0.2s',
- },
-
+  categoryBar: {
+    backgroundColor: '#10B981',
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 30px',
+    height: '45px',
+    position: 'relative',
+  },
   allCatsButton: {
     backgroundColor: '#3730A3',
     color: '#FFFFFF',
@@ -570,10 +538,14 @@ const styles = {
     width: '250px',
     boxSizing: 'border-box',
   },
+  chevron: {
+    marginLeft: 'auto',
+    transition: 'transform 0.2s',
+  },
   dropdownMenu: {
     position: 'absolute',
     top: '45px',
-    left: '32px',
+    left: '30px',
     width: '250px',
     backgroundColor: '#FFFFFF',
     boxShadow: '0 10px 25px rgba(15, 23, 42, 0.15)',
@@ -651,7 +623,7 @@ const styles = {
     borderRadius: '8px',
     objectFit: 'cover',
     backgroundColor: '#F3F4F6',
-    flexShrink: 0,
+    flexShrink: '0',
   },
   imagePlaceholder: {
     width: '52px',
@@ -661,7 +633,7 @@ const styles = {
     justifyContent: 'center',
     borderRadius: '8px',
     backgroundColor: '#F3F4F6',
-    flexShrink: 0,
+    flexShrink: '0',
   },
   infosProduit: {
     display: 'flex',

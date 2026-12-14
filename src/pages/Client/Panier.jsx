@@ -20,6 +20,7 @@ function Panier({ user }) {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
   const [commande, setCommande] = useState(null);
+   const [paiement, setPaiement] = useState(false);
 
   const commander = () => {
     if (!user?.id) {
@@ -48,18 +49,51 @@ function Panier({ user }) {
       .finally(() => setEnvoi(false));
   };
 
-  if (commande) {
-    return (
-      <div style={styles.page}>
-        <div style={styles.confirmation}>
-          <h2 style={{ color: '#3730A3', marginTop: 0 }}>Commande confirmée !</h2>
-          <p>Votre commande n°{commande.id} de <strong>{formatPrix(commande.montantTotal)} FCFA</strong> a bien été enregistrée.</p>
-          <p>Adresse : {commande.adresseLivraison}</p>
-          <Link to="/" style={styles.lien}>Continuer mes achats</Link>
-        </div>
-      </div>
-    );
-  }
+  const payer = () => {
+    setErreur('');
+    setPaiement(true);
+
+    axios
+      .post(`${API}/api/commandes/${commande.id}/payer`)
+      .then((res) => {
+        window.location.href = res.data.link; // redirection vers la page Campay
+      })
+      .catch((err) => {
+        setErreur(err.response?.data?.message || "Impossible de démarrer le paiement.");
+        setPaiement(false);
+      });
+  };
+
+ if (commande) {
+   return (
+     <div style={styles.page}>
+       <div style={styles.confirmation}>
+         <h2 style={{ color: '#3730A3', marginTop: 0 }}>Commande enregistrée !</h2>
+         <p>Votre commande n°{commande.id} de <strong>{formatPrix(commande.montantTotal)} FCFA</strong> est en attente de paiement.</p>
+         <p>Adresse : {commande.adresseLivraison}</p>
+
+         {erreur && <div style={styles.erreur}>{erreur}</div>}
+
+         <button
+           onClick={payer}
+           disabled={paiement}
+           style={{
+             ...styles.btnCommander,
+             opacity: paiement ? 0.6 : 1,
+             cursor: paiement ? 'not-allowed' : 'pointer',
+             marginBottom: 15
+           }}
+         >
+           {paiement ? 'Redirection...' : 'Payer avec Mobile Money'}
+         </button>
+
+         <div>
+           <Link to="/" style={styles.lien}>Continuer mes achats</Link>
+         </div>
+       </div>
+     </div>
+   );
+ }
 
   if (articles.length === 0) {
     return (

@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom'
+//import { useLocation } from 'react-router-dom'; //useLocation est pour specialiser ou afficher tel ou tel chose
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
+import MonProfil from './components/MonProfil';
+import MenuCompte from './components/MenuCompte';
 
 import Home from './pages/Home';
 
 import MesCommandes from './pages/Client/MesCommandes';
 import Panier from './pages/Client/Panier'
+//import AddPanier from './pages/Client/AddPanier'
 import ProductDetails from './pages/Client/ProductDetails';
+import PaiementTermine from './pages/Client/je PaiementTermine';
 
 import Auth from './pages/auth/Auth';
 import Register from './pages/auth/Register';
@@ -24,8 +29,7 @@ import AdminLayout from './pages/Admin/AdminLayout';
 import AdminVendeurs from './pages/Admin/AdminVendeurs';
 import AdminCommandes from './pages/Admin/AdminCommandes';
 import AdminCategorie from './pages/Admin/AdminCategorie';
-
-
+import { useNotification } from './pages/context/NotificationContext';
 
 const ProtectedRoute = ({ user, children }) =>
   user ? children : <Navigate to="/login" replace />;
@@ -36,6 +40,11 @@ function App() {
    const [authMode, setAuthMode] = useState('login');
   const [produitAModifier, setProduitAModifier] = useState(null);
   const [produitSelectionne, setProduitSelectionne] = useState(null);
+  const notifier = useNotification();
+  const location = useLocation();
+
+  const estAdmin = location.pathname.startsWith('/admin');
+
 
   // user lu directement depuis le localStorage au démarrage
   const [user, setUser] = useState(() => {
@@ -59,6 +68,10 @@ function App() {
     setUser(userData);
     fetchProduits();
   };
+  const handleUserUpdate = (userData) => {
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -68,16 +81,16 @@ function App() {
   const supprimerProduit = (id) => {
     if (window.confirm("Voulez-vous vraiment supprimer ce produit ?")) {
       axios.delete(`http://localhost:9090/api/produits/${id}`)
-        .then(() => {
-          alert("Produit supprimé !");
-          setProduits(produits.filter(p => p.id !== id));
-        })
-        .catch(err => console.error("Erreur suppression", err));
-    }
+  .then(() => {
+    notifier('Produit supprimé.', 'succes');
+    setProduits(produits.filter(p => p.id !== id));
+  })
+  .catch(() => notifier('Suppression impossible.', 'erreur'));
   };
+  }
 
 return (
-  <Router>
+
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
 
       <Navbar
@@ -136,6 +149,16 @@ return (
              ? <DashboardVendeur user={user} />
              : <Navigate to="/" replace />
          } />
+
+         <Route path="/paiement-termine" element={
+             <PaiementTermine />
+         }/>
+
+         <Route path="/mon-profil" element={
+            <ProtectedRoute user={user}>
+            <MonProfil user={user} onUserUpdate={handleUserUpdate} />
+            </ProtectedRoute>
+         } />
        </Routes>
       </div>
 
@@ -151,17 +174,18 @@ return (
         <ProductDetails produit={produitSelectionne} onClose={() => setProduitSelectionne(null)} />
       )}
 
-      {produitAModifier && (
-        <UpdateProduct
-          produitInitial={produitAModifier}
-          onCancel={() => setProduitAModifier(null)}
-          onUpdateSuccess={() => { setProduitAModifier(null); fetchProduits(); }}
-        />
-      )}
+     {produitAModifier && (
+       <UpdateProduct
+         produitInitial={produitAModifier}
+         onCancel={() => setProduitAModifier(null)}
+         onUpdateSuccess={() => { setProduitAModifier(null); fetchProduits(); }}
+       />
+     )}
+    {/*<AddPanier/>*/}
 
-      <Footer />
+      {!estAdmin && <Footer />}
     </div>
-  </Router>
+
 );
 }
 const styles = {

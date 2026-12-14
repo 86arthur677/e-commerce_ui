@@ -12,7 +12,9 @@ function AdminDashboard({
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
         <h1>Gestion des Produits</h1>
-        <Link to="/add-product" style={{ ...styles.btnAdd, textDecoration: 'none' }}>
+        <Link
+          to="/add-product" style={{display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#3730A3',
+           color: 'white', border: 'none', padding: '12px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}  >
           + AJOUTER UN PRODUIT
         </Link>
       </div>
@@ -30,7 +32,7 @@ function AdminDashboard({
           {produits.map(p => (
             <tr key={p.id}>
               <td style={styles.td}>{p.id}</td>
-              <td style={styles.td}>{p.Nom || p.nom}</td>
+              <td style={styles.td}>{p.nom}</td>
               <td style={styles.td}>{p.prix} FCFA</td>
               <td style={styles.td}>{p.categorie?.nom}</td>
               <td style={styles.td}>

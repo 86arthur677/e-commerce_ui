@@ -27,7 +27,7 @@ function AdminCommandes() {
 
   const totalVentes = affichees.reduce((s, c) => s + (c.montantTotal || 0), 0);
 
-  const th = { textAlign: 'left', padding: 10, borderBottom: '2px solid #e2e8f0', fontSize: 13, color: '#475569' };
+const th = {textAlign: 'left',padding: 10,borderBottom: '2px solid #e2e8f0',fontSize: 13, color: '#fff'};
   const td = { padding: 10, borderBottom: '1px solid #e2e8f0', fontSize: 14 };
 
   if (chargement) return <p>Chargement...</p>;
@@ -55,7 +55,7 @@ function AdminCommandes() {
       {affichees.length === 0 ? <p>Aucune commande.</p> : (
         <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
           <thead>
-            <tr>
+          <tr style={{ backgroundColor: '#3730A3', color: '#fff', textAlign: 'left' }}>
               <th style={th}></th>
               <th style={th}>N°</th>
               <th style={th}>Date</th>

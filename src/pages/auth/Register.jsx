@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { useNotification } from '../context/NotificationContext'; // chemin à adapter
+
 import { UserPlus, User, Mail, Lock, Phone, MapPin, Store, FileText } from 'lucide-react';
 
 function Registre() {
    const [formData, setFormData] = useState({
      nom: '', prenom: '', email: '', password: '', tel: '', adresse: ''
    });
+   const notifier = useNotification();
    const [veutVendre, setVeutVendre] = useState(false);
    const [boutique, setBoutique] = useState({
      nomBoutique: '', telephone: '', cni: '', numRCM: ''
@@ -28,16 +31,16 @@ function Registre() {
      console.log("Envoyé :", payload);
 
      axios.post("http://localhost:9090/api/users/register", payload)
-       .then(() => {
-         alert(veutVendre
-           ? "Inscription réussie ! Votre demande de vendeur est en attente de validation."
-           : "Inscription réussie !");
-         onRegisterSuccess && onRegisterSuccess();
-       })
-       .catch(err => {
-         console.error(err);
-         alert(err.response?.data?.message || "Erreur lors de l'inscription");
-       });
+  .then(() => {
+    notifier(
+      veutVendre
+        ? 'Compte créé. Votre demande de vendeur est en attente de validation.'
+        : 'Compte créé. Vous pouvez vous connecter.',
+      'succes'
+    );
+    onRegisterSuccess && onRegisterSuccess();
+  })
+  .catch(err => notifier(err.response?.data?.message || 'Impossible de créer le compte.', 'erreur'));
    };
   return (
     <div style={styles.page}>
